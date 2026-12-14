@@ -1,0 +1,33 @@
+# Run by hand once a release's files are on repo1: what a stranger resolving from Maven Central gets.
+# proba answers for the JVM variant and reports the other targets as undetermined; the iOS half is a
+# consumer linked against the published klibs on a Mac.
+name: release-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: X.Y.Z, without the v
+        required: true
+        type: string
+
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: youndie/proba@main
+        with:
+          repository: https://repo1.maven.org/maven2
+          coordinate: |
+            io.github.youndie:glass-tint:${{ inputs.version }}
+            io.github.youndie:glass-tint-compose:${{ inputs.version }}
+          fail-on: defect
+          badge-dir: badges
+
+      # A missing badge means the checker never ran, which looks like a pass from the run list.
+      - name: The checker ran, for every coordinate
+        if: always()
+        run: |
+          n=$(ls badges/*.svg 2>/dev/null | wc -l)
+          echo "badges written: $n of 2"
+          [ "$n" -eq 2 ] || { echo "::error::the consumer check did not run for every coordinate"; exit 1; }
