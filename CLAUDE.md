@@ -1,6 +1,6 @@
 # glass-tint
 
-A small KMP library: the iOS 27 Liquid Glass tint preference as a `StateFlow` (`glass-tint`) and as
+A small KMP library: the iOS Liquid Glass tint preference (the iOS 27 slider, the iOS 26 switch) as a `StateFlow` (`glass-tint`) and as
 Compose state (`glass-tint-compose`). Public repository.
 
 - Code, KDoc, test names, commits and PRs in English. Commits in Conventional Commits.
