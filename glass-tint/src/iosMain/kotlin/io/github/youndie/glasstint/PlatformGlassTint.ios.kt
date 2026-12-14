@@ -33,7 +33,8 @@ internal const val LEGIBILITY_TINTED: Long = 1
 
 /**
  * The first iOS with the Clear / Tinted switch. UIKitCore 26.0 has neither its key nor its functions
- * (checked); 26.5 has both. 26.1, where Settings gained the switch, is assumed, not checked.
+ * (checked); 26.5 has both. The switch shipped in Settings with 26.1; that 26.1 already keeps it
+ * under the same key is assumed from 26.5, not checked.
  */
 internal const val LEGIBILITY_SINCE_MINOR: Long = 1
 
