@@ -1,0 +1,80 @@
+// The reader itself, without Compose: a StateFlow any Kotlin consumer can collect.
+//
+// Every target the Compose stack has, so a consumer calls it from commonMain. Only iOS reads a real
+// value; elsewhere the platform has no such setting and the answer is null.
+plugins {
+    alias(wip.plugins.kotlinMultiplatform)
+    alias(wip.plugins.androidKotlinMultiplatformLibrary)
+    id("io.github.youndie.sborka.kmp")
+    id("io.github.youndie.sborka.lint")
+    // Every push to main publishes <version>.<run> to the snapshot repository.
+    id("io.github.youndie.sborka.publish")
+}
+
+kotlin {
+    explicitApi()
+
+    // The public API is pinned: `api/` is the committed dump, and `check` fails on a change to it
+    // that was not recorded with `updateKotlinAbi`.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation {}
+
+    jvm()
+
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    android {
+        namespace = "io.github.youndie.glasstint"
+        compileSdk {
+            version =
+                release(
+                    libs.versions.android.compileSdk
+                        .get()
+                        .toInt(),
+                ) {
+                    minorApiLevel =
+                        libs.versions.android.compileSdkMinor
+                            .get()
+                            .toInt()
+                }
+        }
+        minSdk =
+            libs.versions.android.minSdk
+                .get()
+                .toInt()
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            api(wip.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
+}
+
+// THE iOS TESTS RUN ON A BOOTED SIMULATOR, NOT A STANDALONE SPAWN. Kotlin/Native's default spawns
+// the test binary outside the simulator's launchd, where there is no notifyd: every notify_* call
+// answers NOTIFY_STATUS_OPT_DISABLE, and the change-notification tests would test nothing.
+// `scripts/test-simulator.sh` creates the repository's own simulator if needed and boots it;
+// `-Pglasstint.simulator=<name>` picks another.
+val testSimulator = providers.gradleProperty("glasstint.simulator").orElse("glass-tint-test")
+
+val bootTestSimulator by tasks.registering(Exec::class) {
+    description = "Creates if needed and boots the simulator the iOS tests run on."
+    commandLine(rootProject.file("scripts/test-simulator.sh").absolutePath)
+    environment("GLASSTINT_SIMULATOR", testSimulator.get())
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    dependsOn(bootTestSimulator)
+    standalone.set(false)
+    device.set(testSimulator)
+}

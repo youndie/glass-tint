@@ -1,0 +1,30 @@
+name: check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  gradle:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: youndie/sborka/.github/actions/setup-kotlin@v0.5.0.144
+
+      # The canary test needs an iOS 27 runtime; on an older one it passes without checking anything.
+      - name: the runner
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list runtimes available
+
+      - run: ./gradlew check --no-daemon
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: '**/build/reports/**'
+          retention-days: 7
+          if-no-files-found: ignore

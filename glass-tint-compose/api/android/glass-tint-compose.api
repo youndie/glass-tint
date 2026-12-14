@@ -1,0 +1,4 @@
+public final class io/github/youndie/glasstint/compose/RememberSystemGlassTintKt {
+	public static final fun rememberSystemGlassTint (Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+}
+

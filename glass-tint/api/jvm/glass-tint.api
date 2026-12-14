@@ -1,0 +1,21 @@
+public final class io/github/youndie/glasstint/GlassTint {
+	public static final field Companion Lio/github/youndie/glasstint/GlassTint$Companion;
+	public static final field DEFAULT_AMOUNT F
+	public fun <init> (FZ)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()F
+	public fun hashCode ()I
+	public final fun isExplicit ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/youndie/glasstint/GlassTint$Companion {
+}
+
+public final class io/github/youndie/glasstint/SystemGlassTint {
+	public static final field INSTANCE Lio/github/youndie/glasstint/SystemGlassTint;
+	public final fun current ()Lio/github/youndie/glasstint/GlassTint;
+	public final fun getTint ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun isSupported ()Z
+}
+

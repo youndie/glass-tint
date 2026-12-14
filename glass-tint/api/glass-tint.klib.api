@@ -1,0 +1,34 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.youndie:glass-tint>
+final class io.github.youndie.glasstint/GlassTint { // io.github.youndie.glasstint/GlassTint|null[0]
+    constructor <init>(kotlin/Float, kotlin/Boolean) // io.github.youndie.glasstint/GlassTint.<init>|<init>(kotlin.Float;kotlin.Boolean){}[0]
+
+    final val amount // io.github.youndie.glasstint/GlassTint.amount|{}amount[0]
+        final fun <get-amount>(): kotlin/Float // io.github.youndie.glasstint/GlassTint.amount.<get-amount>|<get-amount>(){}[0]
+    final val isExplicit // io.github.youndie.glasstint/GlassTint.isExplicit|{}isExplicit[0]
+        final fun <get-isExplicit>(): kotlin/Boolean // io.github.youndie.glasstint/GlassTint.isExplicit.<get-isExplicit>|<get-isExplicit>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.youndie.glasstint/GlassTint.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.youndie.glasstint/GlassTint.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.youndie.glasstint/GlassTint.toString|toString(){}[0]
+
+    final object Companion { // io.github.youndie.glasstint/GlassTint.Companion|null[0]
+        final const val DEFAULT_AMOUNT // io.github.youndie.glasstint/GlassTint.Companion.DEFAULT_AMOUNT|{}DEFAULT_AMOUNT[0]
+            final fun <get-DEFAULT_AMOUNT>(): kotlin/Float // io.github.youndie.glasstint/GlassTint.Companion.DEFAULT_AMOUNT.<get-DEFAULT_AMOUNT>|<get-DEFAULT_AMOUNT>(){}[0]
+    }
+}
+
+final object io.github.youndie.glasstint/SystemGlassTint { // io.github.youndie.glasstint/SystemGlassTint|null[0]
+    final val isSupported // io.github.youndie.glasstint/SystemGlassTint.isSupported|{}isSupported[0]
+        final fun <get-isSupported>(): kotlin/Boolean // io.github.youndie.glasstint/SystemGlassTint.isSupported.<get-isSupported>|<get-isSupported>(){}[0]
+    final val tint // io.github.youndie.glasstint/SystemGlassTint.tint|{}tint[0]
+        final fun <get-tint>(): kotlinx.coroutines.flow/StateFlow<io.github.youndie.glasstint/GlassTint?> // io.github.youndie.glasstint/SystemGlassTint.tint.<get-tint>|<get-tint>(){}[0]
+
+    final fun current(): io.github.youndie.glasstint/GlassTint? // io.github.youndie.glasstint/SystemGlassTint.current|current(){}[0]
+}

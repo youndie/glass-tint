@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.youndie:glass-tint-compose>
+final fun io.github.youndie.glasstint.compose/rememberSystemGlassTint(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.runtime/State<io.github.youndie.glasstint/GlassTint?> // io.github.youndie.glasstint.compose/rememberSystemGlassTint|rememberSystemGlassTint(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

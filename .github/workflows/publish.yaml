@@ -1,0 +1,28 @@
+# Every build of main publishes both modules as <head>.<run number>, through sborka's reusable
+# workflow. `gradle.properties`' `version` is the head; `determine-version` adds the run number.
+#
+# The credentials come from the portfolio's `reposilite-token` workflow, with a path route at the
+# library's group directory so that every target coordinate (`glass-tint-iosarm64`, …) is covered.
+name: publish
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    uses: youndie/sborka/.github/workflows/publish-wip.yaml@v0.5.0.144
+    with:
+      # macOS: the iOS targets and the simulator tests, and one host publishes every target.
+      runner: macos-latest
+      konan-cache: true
+      check: check
+      tasks: publishAllPublicationsToWipRepository
+      test-results: true
+      coordinates: |
+        io.github.youndie:glass-tint
+        io.github.youndie:glass-tint-compose
+    secrets:
+      REPOSILITE_USER: ${{ secrets.REPOSILITE_USER }}
+      REPOSILITE_SECRET: ${{ secrets.REPOSILITE_SECRET }}
