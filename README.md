@@ -35,6 +35,14 @@ browser. The API is the same in `commonMain` everywhere, so no platform check is
 
 Targets: `iosArm64`, `iosSimulatorArm64` (the real reader); `jvm`, `android`, `wasmJs` (always `null`).
 
+From Maven Central:
+
+```kotlin
+dependencies {
+    implementation("io.github.youndie:glass-tint-compose:0.1.0") // or glass-tint, without Compose
+}
+```
+
 Snapshots of `main` are published as `<version>.<run>` to `https://reposilite.kotlin.website/snapshots`:
 
 ```kotlin
@@ -42,9 +50,6 @@ repositories {
     maven("https://reposilite.kotlin.website/snapshots") {
         content { includeGroup("io.github.youndie") }
     }
-}
-dependencies {
-    implementation("io.github.youndie:glass-tint-compose:0.1.0.+")
 }
 ```
 
