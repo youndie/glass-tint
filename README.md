@@ -65,7 +65,8 @@ notification. No private symbol is called. iOS 27 does not read the iOS 26 key.
 This was measured, not guessed, in a separate spike: on an iOS 27.0 simulator and an iPhone 17 on
 iOS 27.2.1, the value read this way matched UIKit's own private getter at every point of a sweep, and
 reached Compose 6–44 ms after the slider moved. The iOS 26 switch was read off UIKitCore 26.5 and
-checked on its simulator: 1 draws regular glass visibly more frosted than 0; 2 draws exactly as 0. Rendering a glass view and sampling its pixels — the
+checked on its simulator: 1 draws regular glass visibly more frosted than 0; 2 draws exactly as 0.
+UIKitCore 26.0 has neither the key nor the functions; that the switch starts at 26.1 is assumed. Rendering a glass view and sampling its pixels — the
 obvious alternative — was worse: it depends on the background, the theme and the accessibility
 settings, and on the simulator it could not tell the lower half of the slider apart at all.
 

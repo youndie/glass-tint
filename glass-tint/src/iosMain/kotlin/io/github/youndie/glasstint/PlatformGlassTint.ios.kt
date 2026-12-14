@@ -31,7 +31,10 @@ internal const val LEGIBILITY_CHANGED: String = "UIViewGlassLegibilityUpdateNoti
 
 internal const val LEGIBILITY_TINTED: Long = 1
 
-/** The first iOS with the Clear / Tinted switch. */
+/**
+ * The first iOS with the Clear / Tinted switch. UIKitCore 26.0 has neither its key nor its functions
+ * (checked); 26.5 has both. 26.1, where Settings gained the switch, is assumed, not checked.
+ */
 internal const val LEGIBILITY_SINCE_MINOR: Long = 1
 
 internal actual fun platformGlassTintSource(): GlassTintSource? {
