@@ -34,5 +34,15 @@ print(phones[-1] if phones else "")
   udid=$(xcrun simctl create "$name" "$devicetype" "$runtime")
 fi
 
+# Which runtime the tests ran on, in the build log: the real-setting test can only check anything on
+# iOS 27 or later, and passes without checking on an older one.
+xcrun simctl list devices -j | python3 -c '
+import json, sys
+for runtime, devices in json.load(sys.stdin)["devices"].items():
+    for d in devices:
+        if d["udid"] == sys.argv[1]:
+            print("test simulator:", d["name"], d["udid"], runtime.rsplit(".", 1)[-1], file=sys.stderr)
+' "$udid"
+
 xcrun simctl bootstatus "$udid" -b >&2
 echo "$udid"

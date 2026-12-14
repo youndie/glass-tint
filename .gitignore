@@ -6,3 +6,4 @@ local.properties
 .idea/
 kotlin-js-store/
 build.log
+build-*.log

@@ -17,39 +17,74 @@ import platform.darwin.notify_register_dispatch
 /** UIKit's own defaults suite; it is readable from the app's sandbox. */
 internal const val UIKIT_SUITE: String = "com.apple.UIKit"
 
-/** The key UIKit stores the slider under: a number from 0 to 1, absent until the slider is moved. */
+/** iOS 27: the slider, a number from 0 to 1, absent until the slider is moved. */
 internal const val TINT_KEY: String = "UIViewGlassTintAmount"
 
-/** The Darwin notification UIKit's setter posts after every write, and UIKit drops its cache on. */
+/** iOS 27: the Darwin notification UIKit's setter posts after every write, and UIKit drops its cache on. */
 internal const val TINT_CHANGED: String = "UIViewGlassTintAmountUpdateNotification"
 
-internal actual fun platformGlassTintSource(): GlassTintSource? =
-    if (isAtLeastIos27()) {
-        UIKitGlassTintSource(NSUserDefaults(suiteName = UIKIT_SUITE), TINT_KEY, TINT_CHANGED)
-    } else {
-        null
+/** iOS 26: the Clear / Tinted switch, an integer; [LEGIBILITY_TINTED] is Tinted, anything else draws as Clear. */
+internal const val LEGIBILITY_KEY: String = "UIViewGlassLegibilitySetting"
+
+/** iOS 26: the Darwin notification UIKit's setter posts after every write of [LEGIBILITY_KEY]. */
+internal const val LEGIBILITY_CHANGED: String = "UIViewGlassLegibilityUpdateNotification"
+
+internal const val LEGIBILITY_TINTED: Long = 1
+
+/** The first iOS with the Clear / Tinted switch. */
+internal const val LEGIBILITY_SINCE_MINOR: Long = 1
+
+internal actual fun platformGlassTintSource(): GlassTintSource? {
+    val defaults = NSUserDefaults(suiteName = UIKIT_SUITE)
+    return when {
+        isAtLeastIos(27, 0) -> UIKitGlassTintSource(defaults, TINT_KEY, TINT_CHANGED)
+        isAtLeastIos(26, LEGIBILITY_SINCE_MINOR) -> UIKitLegibilitySource(defaults, LEGIBILITY_KEY, LEGIBILITY_CHANGED)
+        else -> null
     }
+}
 
 /**
- * Reads the slider exactly as UIKit's private `UIViewGlassGetTintAmount()` does on iOS 27: the
- * number under [key] in [defaults], rounded to 1/20, [GlassTint.DEFAULT_AMOUNT] when absent; and
- * re-reads on the Darwin notification [notification], which UIKit's setter posts.
+ * iOS 27. Reads the slider exactly as UIKit's private `UIViewGlassGetTintAmount()` does: the number
+ * under [key] in [defaults], rounded to 1/20, [GlassTint.DEFAULT_AMOUNT] when absent.
  *
  * The suite, key and notification are parameters only so that tests can use their own.
  */
-@OptIn(ExperimentalForeignApi::class)
 internal class UIKitGlassTintSource(
     private val defaults: NSUserDefaults,
     private val key: String,
-    private val notification: String,
-) : GlassTintSource {
+    notification: String,
+) : DarwinNotifiedSource(notification) {
     override fun read(): GlassTint {
         val stored =
             (defaults.objectForKey(key) as? NSNumber)?.doubleValue
                 ?: return GlassTint(GlassTint.DEFAULT_AMOUNT, isExplicit = false)
         return GlassTint(quantizeLikeUIKit(stored).coerceIn(0f, 1f), isExplicit = true)
     }
+}
 
+/**
+ * iOS 26.1 to 26.x. Reads the Clear / Tinted switch as UIKit's private
+ * `UIViewGlassGetLegibilitySetting()` does — the integer under [key], 0 when absent — and maps it onto
+ * the iOS 27 scale's two ends: Tinted is 1, anything else is 0, which is how UIKit draws it.
+ */
+internal class UIKitLegibilitySource(
+    private val defaults: NSUserDefaults,
+    private val key: String,
+    notification: String,
+) : DarwinNotifiedSource(notification) {
+    override fun read(): GlassTint {
+        val stored =
+            (defaults.objectForKey(key) as? NSNumber)?.longLongValue
+                ?: return GlassTint(0f, isExplicit = false)
+        return GlassTint(if (stored == LEGIBILITY_TINTED) 1f else 0f, isExplicit = true)
+    }
+}
+
+/** Re-reads on a Darwin notification, which UIKit's setters post after every write. */
+@OptIn(ExperimentalForeignApi::class)
+internal abstract class DarwinNotifiedSource(
+    private val notification: String,
+) : GlassTintSource {
     override fun observe(onChange: () -> Unit): Boolean {
         // The token is never released: the registration lives as long as the process.
         val token = nativeHeap.alloc<IntVar>()
@@ -61,11 +96,14 @@ internal class UIKitGlassTintSource(
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun isAtLeastIos27(): Boolean =
+private fun isAtLeastIos(
+    major: Long,
+    minor: Long,
+): Boolean =
     NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(
         cValue<NSOperatingSystemVersion> {
-            majorVersion = 27
-            minorVersion = 0
+            majorVersion = major
+            minorVersion = minor
             patchVersion = 0
         },
     )

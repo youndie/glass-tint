@@ -7,13 +7,14 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * The system's Liquid Glass tint, read the way UIKit reads it.
  *
- * Only iOS 27 and later have the setting. Everywhere else — earlier iOS, Android, the JVM, the
- * browser — [isSupported] is false and every value is `null`, so a caller in common code needs no
- * platform check of its own.
+ * iOS 27 has a slider and iOS 26.1 to 26.x a Clear / Tinted switch; [GlassTint] says how each maps
+ * onto one scale. Everywhere else — iOS 26.0 and earlier, Android, the JVM, the browser —
+ * [isSupported] is false and every value is `null`, so a caller in common code needs no platform
+ * check of its own.
  *
  * Apple publishes no API for this preference. The value comes from where UIKit itself stores it, so
- * a future iOS may move it; the library then reports [GlassTint.DEFAULT_AMOUNT] as not explicit
- * rather than failing.
+ * a future iOS may move it — iOS 27 already did, from the switch to the slider. The library then
+ * reports the default, not explicit, rather than failing.
  */
 public object SystemGlassTint {
     private val source: GlassTintSource? = platformGlassTintSource()
