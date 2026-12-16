@@ -69,13 +69,14 @@ val testSimulator = providers.gradleProperty("glasstint.simulator").orElse("glas
 
 // Only a Mac has simulators. Elsewhere the iOS test tasks are skipped by the Kotlin plugin, and so is
 // this one: a release built on Linux (sborka's `central.yaml`) still runs `check`.
-val bootTestSimulator = tasks.register<Exec>("bootTestSimulator") {
-    description = "Creates if needed and boots the simulator the iOS tests run on."
-    val onMac = System.getProperty("os.name").startsWith("Mac")
-    onlyIf("simulators exist only on macOS") { onMac }
-    commandLine(rootProject.file("scripts/test-simulator.sh").absolutePath)
-    environment("GLASSTINT_SIMULATOR", testSimulator.get())
-}
+val bootTestSimulator =
+    tasks.register<Exec>("bootTestSimulator") {
+        description = "Creates if needed and boots the simulator the iOS tests run on."
+        val onMac = System.getProperty("os.name").startsWith("Mac")
+        onlyIf("simulators exist only on macOS") { onMac }
+        commandLine(rootProject.file("scripts/test-simulator.sh").absolutePath)
+        environment("GLASSTINT_SIMULATOR", testSimulator.get())
+    }
 
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
     dependsOn(bootTestSimulator)
