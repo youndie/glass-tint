@@ -16,7 +16,7 @@ pluginManagement {
 }
 
 plugins {
-    id("io.github.youndie.sborka.settings") version "0.5.0.144"
+    id("io.github.youndie.sborka.settings") version "0.5.0.157"
 }
 
 rootProject.name = "glass-tint-root"

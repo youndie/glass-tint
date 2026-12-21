@@ -1,7 +1,7 @@
 [versions]
 # The shared build conventions. The compiler, AGP, Compose Multiplatform and coroutines come from
 # `wip`, the catalog a sborka release publishes.
-sborka = "0.5.0.144"
+sborka = "0.5.0.157"
 android-compileSdk = "37"
 android-compileSdkMinor = "1"
 android-minSdk = "24"
@@ -9,4 +9,5 @@ android-minSdk = "24"
 [plugins]
 sborkaKmp = { id = "io.github.youndie.sborka.kmp", version.ref = "sborka" }
 sborkaLint = { id = "io.github.youndie.sborka.lint", version.ref = "sborka" }
+sborkaMutation = { id = "io.github.youndie.sborka.mutation", version.ref = "sborka" }
 sborkaPublish = { id = "io.github.youndie.sborka.publish", version.ref = "sborka" }
