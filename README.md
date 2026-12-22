@@ -93,6 +93,16 @@ follow it, so a move shows up as a red build on the first new simulator runtime.
 standalone process: without the simulator's launchd there is no notification daemon, and the
 change-notification tests would test nothing.
 
+Mutation testing (kaputt, through sborka's `io.github.youndie.sborka.mutation`) is wired on `glass-tint` and does
+nothing until `mutationTest` is named:
+
+```bash
+./gradlew --no-configuration-cache :glass-tint:mutationTest -Pmutation.targets=jvm
+```
+
+It mutates the lines changed since `origin/main`; `-Pmutation.since=<rev>` moves the base. On the JVM the platform
+source is `null`, so it reaches the common code only. The first run's survivors are in #3.
+
 ## Licence
 
 MIT
